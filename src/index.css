@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #04171d;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  /* Font rules that ensure Kazakh Cyrillic characters (Ә, І, Ң, Ғ, Ү, Ұ, Қ, Ө, Һ) retain equal size and weight */
+  .font-heading {
+    font-family: 'Unbounded', 'Montserrat', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-body {
+    font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
+  }
+
+  .font-accent {
+    font-family: 'Montserrat', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+/* Custom Neon Glass & Brand Styles */
+.bg-logo-teal {
+  background-color: #0b3c48;
+}
+
+.text-logo-teal {
+  color: #0b3c48;
+}
+
+.border-logo-teal {
+  border-color: #0b3c48;
+}
+
+.text-neon-cyan {
+  color: #00f2fe;
+}
+
+.bg-neon-cyan {
+  background-color: #00f2fe;
+}
+
+.shadow-neon-glow {
+  box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+}
+
+.shadow-neon-sm {
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+}
+
+.shadow-brand-glow {
+  box-shadow: 0 0 30px rgba(11, 60, 72, 0.6);
+}
+
+.glass-panel {
+  background: rgba(8, 38, 46, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 242, 254, 0.15);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(11, 60, 72, 0.85);
+  border-color: rgba(0, 242, 254, 0.4);
+  box-shadow: 0 10px 30px -10px rgba(0, 242, 254, 0.25);
+  transform: translateY(-3px);
+}
+
+.glass-header {
+  background: rgba(4, 23, 29, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0, 242, 254, 0.12);
+}
+
+/* Hide scrollbar for clean UI where needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

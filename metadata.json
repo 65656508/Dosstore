@@ -1,0 +1,6 @@
+{
+  "name": "Dosstore Kyzylorda",
+  "description": "Қызылордадағы ерлер аяқ киімі дүкені - Dosstore ресми веб-сайты. Официальный сайт магазина мужской обуви Dosstore в Кызылорде.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
