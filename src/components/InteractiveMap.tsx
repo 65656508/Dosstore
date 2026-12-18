@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Language } from '../types';
 import { STORE_INFO } from '../data/storeData';
 import { TwoGisIcon } from './icons/TwoGisIcon';
-import { MapPin, Phone, Clock, Navigation, ExternalLink, Sparkles, Copy, Check } from 'lucide-react';
+import { MapPin, Phone, Clock, Navigation, Sparkles, Copy, Check, LocateFixed } from 'lucide-react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 interface InteractiveMapProps {
   currentLang: Language;
@@ -12,16 +13,25 @@ interface InteractiveMapProps {
 export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const [copied, setCopied] = React.useState(false);
+  const markerRef = useRef<L.Marker | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const coords: [number, number] = STORE_INFO.coords;
 
   useEffect(() => {
-    if (!mapContainerRef.current) return;
-    if (mapInstanceRef.current) return; // avoid re-init
+    const container = mapContainerRef.current;
+    if (!container) return;
 
-    const coords: [number, number] = [44.840718, 65.502536];
+    // Clean up any stale Leaflet instance attached to DOM node (e.g. React StrictMode)
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+    }
+    if ((container as HTMLDivElement & { _leaflet_id?: number | null })._leaflet_id) {
+      (container as HTMLDivElement & { _leaflet_id?: number | null })._leaflet_id = null;
+    }
 
-    // Initialize Leaflet Map
-    const map = L.map(mapContainerRef.current, {
+    const map = L.map(container, {
       center: coords,
       zoom: 16,
       zoomControl: true,
@@ -30,13 +40,26 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) =
 
     mapInstanceRef.current = map;
 
-    // Add CartoDB Dark Matter / OpenStreetMap tiles for ultra-sleek dark map aesthetic matching Dosstore
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+    // Primary map tiles (OpenStreetMap - free, no API key) with Esri World Street Map fallback
+    const primaryLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
-    }).addTo(map);
+    });
 
-    // Standard Classic Location Pin Icon ("обычный как все")
+    let switchedToFallback = false;
+    primaryLayer.on('tileerror', () => {
+      if (switchedToFallback || !mapInstanceRef.current) return;
+      switchedToFallback = true;
+      map.removeLayer(primaryLayer);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri &mdash; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+    });
+
+    primaryLayer.addTo(map);
+
+    // Classic Location Pin Icon
     const customIcon = L.divIcon({
       className: 'custom-location-pin',
       html: `
@@ -54,14 +77,16 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) =
         </div>
       `,
       iconSize: [38, 46],
-      iconAnchor: [19, 46]
+      iconAnchor: [19, 46],
+      popupAnchor: [0, -42]
     });
 
     const marker = L.marker(coords, { icon: customIcon }).addTo(map);
+    markerRef.current = marker;
 
-    const popupContent = `
+    const getPopupHtml = (lang: Language) => `
       <div style="
-        font-family: system-ui, sans-serif;
+        font-family: system-ui, -apple-system, sans-serif;
         padding: 4px;
         color: #0f172a;
         max-width: 220px;
@@ -69,16 +94,17 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) =
         <strong style="font-size: 14px; font-weight: 800; color: #0b3c48; display: block; margin-bottom: 4px;">
           DOSSTORE KYZYLORDA
         </strong>
-        <p style="font-size: 11px; color: #475569; margin-bottom: 8px;">
-          ${currentLang === 'kk' ? STORE_INFO.addressKk : STORE_INFO.addressRu}
+        <p style="font-size: 12px; color: #334155; margin: 0 0 8px 0; line-height: 1.4;">
+          ${lang === 'kk' ? STORE_INFO.addressKk : STORE_INFO.addressRu}
         </p>
         <a 
           href="${STORE_INFO.gisUrl}" 
           target="_blank" 
+          rel="noopener noreferrer"
           style="
             display: inline-block;
             background: #10b981;
-            color: white;
+            color: #ffffff;
             padding: 6px 12px;
             border-radius: 8px;
             font-size: 11px;
@@ -86,20 +112,77 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) =
             text-decoration: none;
           "
         >
-          2GIS Навигатор
+          ${lang === 'kk' ? '2GIS-те ашу' : 'Открыть в 2GIS'}
         </a>
       </div>
     `;
 
-    marker.bindPopup(popupContent).openPopup();
+    marker.bindPopup(getPopupHtml(currentLang)).openPopup();
+
+    // Ensure Leaflet calculates dimensions properly after layout/animations settle
+    const invalidateTimer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 250);
+
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    resizeObserver.observe(container);
 
     return () => {
+      window.clearTimeout(invalidateTimer);
+      resizeObserver.disconnect();
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
+      markerRef.current = null;
     };
+  }, []);
+
+  // Update popup text smoothly on language switch without tearing down the map
+  useEffect(() => {
+    if (!markerRef.current) return;
+    const html = `
+      <div style="
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 4px;
+        color: #0f172a;
+        max-width: 220px;
+      ">
+        <strong style="font-size: 14px; font-weight: 800; color: #0b3c48; display: block; margin-bottom: 4px;">
+          DOSSTORE KYZYLORDA
+        </strong>
+        <p style="font-size: 12px; color: #334155; margin: 0 0 8px 0; line-height: 1.4;">
+          ${currentLang === 'kk' ? STORE_INFO.addressKk : STORE_INFO.addressRu}
+        </p>
+        <a 
+          href="${STORE_INFO.gisUrl}" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          style="
+            display: inline-block;
+            background: #10b981;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+          "
+        >
+          ${currentLang === 'kk' ? '2GIS-те ашу' : 'Открыть в 2GIS'}
+        </a>
+      </div>
+    `;
+    markerRef.current.setPopupContent(html);
   }, [currentLang]);
+
+  const handleRecenter = () => {
+    if (!mapInstanceRef.current) return;
+    mapInstanceRef.current.setView(coords, 16, { animate: true });
+    markerRef.current?.openPopup();
+  };
 
   const copyAddress = () => {
     navigator.clipboard.writeText('44.840718, 65.502536');
@@ -233,8 +316,17 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ currentLang }) =
           </div>
 
           {/* Right Interactive Leaflet Map Box */}
-          <div className="lg:col-span-7 rounded-3xl overflow-hidden glass-panel border border-cyan-400/40 min-h-[420px] relative shadow-2xl">
-            <div ref={mapContainerRef} className="w-full h-full min-h-[420px] z-10" />
+          <div className="lg:col-span-7 rounded-3xl overflow-hidden bg-[#08262e] border border-cyan-400/40 h-[420px] sm:h-[460px] lg:h-auto lg:min-h-[520px] relative isolate shadow-2xl">
+            <div ref={mapContainerRef} className="w-full h-full z-10" />
+            <button
+              type="button"
+              onClick={handleRecenter}
+              className="absolute bottom-4 left-4 z-[1000] flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#04171d]/95 hover:bg-[#0b3c48] text-white text-xs font-bold border border-cyan-400/40 shadow-lg transition-all cursor-pointer"
+              title={currentLang === 'kk' ? 'Дүкенге оралу' : 'Вернуться к магазину'}
+            >
+              <LocateFixed className="w-4 h-4 text-neon-cyan" />
+              <span>{currentLang === 'kk' ? 'Дүкенді көрсету' : 'Показать магазин'}</span>
+            </button>
           </div>
 
         </div>

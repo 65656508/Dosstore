@@ -9,9 +9,10 @@ export const STORE_INFO: StoreInfo = {
   coords: [44.840718, 65.502536],
   workingHoursKk: 'Күнделікті: 10:00 - 21:00',
   workingHoursRu: 'Ежедневно: 10:00 - 21:00',
-  phone: '+77082014891',
-  formattedPhone: '+7 (708) 201-48-91',
-  whatsappNumber: '77082014891',
+  phone: '+77085025732',
+  formattedPhone: '+7 (708) 502-57-32',
+  whatsappNumber: '77085025732',
+  whatsappCatalogUrl: 'https://wa.me/c/77085025732',
   instagramUrl: 'https://www.instagram.com/dosstore.kyzylorda',
   gisUrl: 'https://2gis.kz/kyzylorda/geo/70000001098312152',
   googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=44.840718,65.502536'

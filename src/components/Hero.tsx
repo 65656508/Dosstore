@@ -3,6 +3,7 @@ import { Language } from '../types';
 import { STORE_INFO } from '../data/storeData';
 import { TwoGisIcon } from './icons/TwoGisIcon';
 import { InstagramIcon } from './icons/InstagramIcon';
+import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { Phone, Clock, MapPin, ShieldCheck, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import heroBgImage from '../assets/images/dosstore_shoes_hero_1784716006569.jpg';
 
@@ -93,7 +94,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
             </p>
 
             {/* CTAs Group */}
-            <div className="pt-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
+            <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-xl">
               
               {/* 1. 2GIS CTA Button */}
               <a
@@ -115,7 +116,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
                 <span>{currentLang === 'kk' ? 'Қоңырау шалу' : 'Позвонить'}</span>
               </a>
 
-              {/* 3. Catalog CTA Button -> Opens Instagram profile */}
+              {/* 3. Instagram Profile Button */}
               <a
                 href={STORE_INFO.instagramUrl}
                 target="_blank"
@@ -123,6 +124,18 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
                 className="flex items-center justify-center gap-3 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-bold text-sm shadow-lg hover:shadow-pink-500/30 transition-all duration-300 transform hover:-translate-y-0.5"
               >
                 <InstagramIcon className="w-5 h-5 text-white" />
+                <span>{currentLang === 'kk' ? 'Инстаграм парақша' : 'Страница Instagram'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              {/* 4. WhatsApp Catalog Button */}
+              <a
+                href={STORE_INFO.whatsappCatalogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-3 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#128C7E] via-[#1ea853] to-[#25D366] hover:from-[#16a08f] hover:to-[#2ee673] text-white font-bold text-sm shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 transform hover:-translate-y-0.5 border border-emerald-400/30"
+              >
+                <WhatsAppIcon className="w-5 h-5 text-white" />
                 <span>{currentLang === 'kk' ? 'Каталогты қарау' : 'Посмотреть каталог'}</span>
                 <ArrowRight className="w-4 h-4" />
               </a>

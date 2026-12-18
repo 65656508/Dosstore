@@ -48,6 +48,7 @@ export interface StoreInfo {
   phone: string;
   formattedPhone: string;
   whatsappNumber: string;
+  whatsappCatalogUrl: string;
   instagramUrl: string;
   gisUrl: string;
   googleMapsUrl: string;
